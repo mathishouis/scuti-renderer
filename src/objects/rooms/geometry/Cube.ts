@@ -9,17 +9,23 @@ interface Configuration {
   offsets?: Record<number, Vector2D>;
   zOrders?: Record<number, number>;
   shadows?: Record<number, number>;
+  // When false, faces are created in this.faces but NOT added as Container children.
+  // Set to false in TilePart/WallPart/StairPart so faces can be placed directly into
+  // the global renderLayer with per-face zIndex.  Defaults to true for landscape usage
+  // where Cube is used as a Container mask.
+  addFacesToSelf?: boolean;
 }
 
 export class Cube extends Container {
-  public faces: Record<number, Graphics> = {};
+  public faces: Partial<Record<CubeFace, Graphics>> = {};
+
   constructor(public configuration: Configuration) {
     super();
-
     this._initialize();
   }
 
   private _initialize(): void {
+    const addFaces = this.configuration.addFacesToSelf !== false;
     const texture: Texture = this.configuration.texture ?? Texture.WHITE;
     const color: number = this.configuration.color ?? 0xffffff;
 
@@ -44,7 +50,11 @@ export class Cube extends Container {
             this.configuration.offsets?.[CubeFace.TOP]?.x ?? 0,
             this.configuration.offsets?.[CubeFace.TOP]?.y ?? 0,
           ),
+<<<<<<< HEAD
           textureSpace: 'global', // <= indispensable pour retrouver le comportement v7
+=======
+          textureSpace: 'global',
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
         });
 
     if (this.configuration.size.x > 0 && this.configuration.size.z > 0) {
@@ -53,8 +63,6 @@ export class Cube extends Container {
         this.configuration.offsets?.[CubeFace.LEFT]?.x ?? 0,
         this.configuration.offsets?.[CubeFace.LEFT]?.y ?? 0,
       );
-      // Si la texture est inversée par rapport à v7, décommentez :
-      // leftMatrix.invert();
 
       this.faces[CubeFace.LEFT] = new Graphics()
         .moveTo(0, 0)
@@ -75,8 +83,6 @@ export class Cube extends Container {
         this.configuration.offsets?.[CubeFace.RIGHT]?.x ?? 0,
         this.configuration.offsets?.[CubeFace.RIGHT]?.y ?? 0,
       );
-      // Si la texture est inversée par rapport à v7, décommentez :
-      // rightMatrix.invert();
 
       this.faces[CubeFace.RIGHT] = new Graphics()
         .moveTo(32 * this.configuration.size.x, 16 * this.configuration.size.x)
@@ -98,8 +104,10 @@ export class Cube extends Container {
         });
     }
 
-    if (this.faces[CubeFace.TOP]) this.addChild(this.faces[CubeFace.TOP]);
-    if (this.faces[CubeFace.LEFT]) this.addChild(this.faces[CubeFace.LEFT]);
-    if (this.faces[CubeFace.RIGHT]) this.addChild(this.faces[CubeFace.RIGHT]);
+    if (addFaces) {
+      if (this.faces[CubeFace.TOP]) this.addChild(this.faces[CubeFace.TOP]);
+      if (this.faces[CubeFace.LEFT]) this.addChild(this.faces[CubeFace.LEFT]);
+      if (this.faces[CubeFace.RIGHT]) this.addChild(this.faces[CubeFace.RIGHT]);
+    }
   }
 }

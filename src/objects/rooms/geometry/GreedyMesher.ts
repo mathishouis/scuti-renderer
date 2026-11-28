@@ -5,6 +5,7 @@ import { WallType } from '../../../enums/WallType';
 import { Direction } from '../../../enums/Direction';
 
 // ---------------------------------------------------------------------------
+<<<<<<< HEAD
 // Floor meshing - Flash RoomPlaneParser port
 //
 // Flash uses a 3-phase pipeline to build floor planes:
@@ -13,6 +14,16 @@ import { Direction } from '../../../enums/Direction';
 //   2. expandFloorTiles - multiply the grid x4 in both axes; stair tiles get
 //                      bilinearly interpolated sub-step heights
 //   3. extractPlanes - standard greedy rect mesher on the x4 grid;
+=======
+// Floor meshing — Flash RoomPlaneParser port
+//
+// Flash uses a 3-phase pipeline to build floor planes:
+//   1. addTileTypes  — encode which corners of each tile touch a higher tile
+//                      into bits 8-11 of the cell value
+//   2. expandFloorTiles — multiply the grid ×4 in both axes; stair tiles get
+//                      bilinearly interpolated sub-step heights
+//   3. extractPlanes — standard greedy rect mesher on the ×4 grid;
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
 //                      output positions/sizes are in room units (multiples of 0.25)
 //
 // Stair steps naturally emerge as 0.25-wide floor planes at the right heights.
@@ -24,7 +35,11 @@ const BLOCKED = -1;
 export class GreedyMesher {
   constructor(public heightMap: RoomHeightmap) {}
 
+<<<<<<< HEAD
   // -- Floor -----------------------------------------------------------------
+=======
+  // ── Floor ─────────────────────────────────────────────────────────────────
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
 
   public get tiles(): Array<TileMesh> {
     const { grid, doorPos } = this._buildGrid();
@@ -43,12 +58,20 @@ export class GreedyMesher {
     return planes;
   }
 
+<<<<<<< HEAD
   // Stairs are folded into tiles via the x4 grid - kept for API compatibility.
+=======
+  // Stairs are folded into tiles via the ×4 grid — kept for API compatibility.
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
   public get stairs(): Array<StairMesh> {
     return [];
   }
 
+<<<<<<< HEAD
   // -- Phase 1: build raw integer grid ---------------------------------------
+=======
+  // ── Phase 1: build raw integer grid ───────────────────────────────────────
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
 
   private _buildGrid(): { grid: number[][], doorPos: Vector2D | undefined } {
     const { heightMap } = this.heightMap;
@@ -69,13 +92,21 @@ export class GreedyMesher {
     return { grid, doorPos: door };
   }
 
+<<<<<<< HEAD
   // -- Phase 2: addTileTypes (port of Flash's static method) -----------------
+=======
+  // ── Phase 2: addTileTypes (port of Flash's static method) ─────────────────
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
   //
   // For each walkable tile at height h, check if any of the 3 tiles that
   // "touch" each of its 4 corners are at height h+1.  Encode the result in
   // bits 11-8 of the cell value (TL=bit3, TR=bit2, BL=bit1, BR=bit0).
   // If all 4 corners are elevated (corners === 15) Flash clears them back to 0
+<<<<<<< HEAD
   // (surrounded tile => flat floor, not a stair edge).
+=======
+  // (surrounded tile → flat floor, not a stair edge).
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
 
   private _addTileTypes(grid: number[][]): number[][] {
     const h = grid.length;
@@ -110,11 +141,19 @@ export class GreedyMesher {
     return result;
   }
 
+<<<<<<< HEAD
   // -- Phase 3: expandFloorTiles (port of Flash's static method) -------------
   //
   // Each original cell becomes a 4x4 block in the output.
   // Heights are scaled x4 so that 1 sub-step = 0.25 room units.
   // For stair tiles (corners != 0) the 4 corner heights are bilinearly
+=======
+  // ── Phase 3: expandFloorTiles (port of Flash's static method) ─────────────
+  //
+  // Each original cell becomes a 4×4 block in the output.
+  // Heights are scaled ×4 so that 1 sub-step = 0.25 room units.
+  // For stair tiles (corners ≠ 0) the 4 corner heights are bilinearly
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
   // interpolated using Flash's exact algorithm.
 
   private _expandFloorTiles(grid: number[][]): number[][] {
@@ -152,7 +191,11 @@ export class GreedyMesher {
     return exp;
   }
 
+<<<<<<< HEAD
   // Bilinear interpolation for one 4x4 stair block - exact port of Flash.
+=======
+  // Bilinear interpolation for one 4×4 stair block — exact port of Flash.
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
   private _interpolate4x4(
     g: number[][], ey: number, ex: number,
     cTL: number, cTR: number, cBL: number, cBR: number, base: number,
@@ -164,11 +207,16 @@ export class GreedyMesher {
       g[ey + i1][ex    ] = Math.floor((cTL * (3 - i1) + cBL * i1) / 3); // left edge
       g[ey + i ][ex + 3] = Math.floor((cTR * (3 - i)  + cBR * i)  / 3); // right edge
     }
+<<<<<<< HEAD
     // 2x2 interior
+=======
+    // 2×2 interior
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
     g[ey + 1][ex + 1] = cTL > base ? base + 2 : base + 1;
     g[ey + 1][ex + 2] = cTR > base ? base + 2 : base + 1;
     g[ey + 2][ex + 1] = cBL > base ? base + 2 : base + 1;
     g[ey + 2][ex + 2] = cBR > base ? base + 2 : base + 1;
+<<<<<<< HEAD
     // Corners set by the loop: [0][0]=cTL, [0][3]=cTR, [3][0]=cBL, [3][3]=cBR
   }
 
@@ -177,6 +225,16 @@ export class GreedyMesher {
   // Merges adjacent same-value cells into the largest possible rectangles.
   // Output positions and sizes are divided by 4 to get room units.
   // z = cellValue / 4 (since heights were scaled x4 in expandFloorTiles).
+=======
+    // Corners set by the loop: [0][0]=cTL, [0][3]=cTR, [3][0]=cBL, [3][3]=cBR ✓
+  }
+
+  // ── Phase 4: extractPlanes (greedy rect mesher on the ×4 grid) ────────────
+  //
+  // Merges adjacent same-value cells into the largest possible rectangles.
+  // Output positions and sizes are divided by 4 to get room units.
+  // z = cellValue / 4 (since heights were scaled ×4 in expandFloorTiles).
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
 
   // Exact port of Flash's extractPlanes. Variable names mirror the decompiled AS3:
   //   _local_6/_local_7 = y/x, _local_8 = v, _local_9 = right, _local_10 = bottom
@@ -198,7 +256,11 @@ export class GreedyMesher {
         const leftBorder = x === 0 || exp[y][x - 1] !== v;
         const topBorder  = y === 0 || exp[y - 1][x] !== v;
 
+<<<<<<< HEAD
         // Extend rightward - Flash also stops when top-border consistency changes
+=======
+        // Extend rightward — Flash also stops when top-border consistency changes
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
         let right = x + 1;
         while (right < cols) {
           if (exp[y][right] !== v || done[y][right]) break;
@@ -210,7 +272,11 @@ export class GreedyMesher {
         // Flash _local_13: right border (first evaluation)
         let rightBorder = right === cols || exp[y][right] !== v;
 
+<<<<<<< HEAD
         // Extend downward - Flash _local_14 defaults to false in AS3
+=======
+        // Extend downward — Flash _local_14 defaults to false in AS3
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
         // Flash does NOT check done[] in this loop (only rightward does)
         let firstNoMatch = false; // _local_14
         let stop         = false; // _local_17
@@ -222,10 +288,17 @@ export class GreedyMesher {
 
           // Flash: _local_17 = firstNoMatch || left inconsistency || right inconsistency
           stop = firstNoMatch
+<<<<<<< HEAD
             || (x > 0    && (exp[bottom][x - 1] === v) === leftBorder)
             || (right < cols && (exp[bottom][right] === v) === rightBorder);
 
           // Flash inner loop - runs even if stop is already true, may SHRINK right
+=======
+              || (x > 0    && (exp[bottom][x - 1] === v) === leftBorder)
+              || (right < cols && (exp[bottom][right] === v) === rightBorder);
+
+          // Flash inner loop — runs even if stop is already true, may SHRINK right
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
           for (let c = x; c < right; c++) {
             if ((exp[bottom][c] === v) === firstNoMatch) {
               stop  = true;
@@ -258,7 +331,11 @@ export class GreedyMesher {
     return out;
   }
 
+<<<<<<< HEAD
   // -- Walls (unchanged) -----------------------------------------------------
+=======
+  // ── Walls (unchanged) ─────────────────────────────────────────────────────
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
 
   public get walls(): Array<WallMesh> {
     const walls: Array<WallMesh> = [];

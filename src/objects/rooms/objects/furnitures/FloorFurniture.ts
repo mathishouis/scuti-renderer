@@ -66,7 +66,10 @@ export class FloorFurniture extends RoomFurniture {
     this.visualization.container.x = 32 * this.position.x - 32 * this.position.y + 32;
     this.visualization.container.y = 16 * this.position.x + 16 * this.position.y - 32 * this.position.z;
 
-    if (this.room.visualization) this.room.visualization.container.addChild(this.visualization.container);
+    if (this.room.visualization) {
+      this.room.visualization.container.addChild(this.visualization.container);
+      this.room.visualization.renderLayer.attach(this.visualization.container);
+    }
   }
 
   public update(): void {

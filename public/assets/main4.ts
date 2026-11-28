@@ -8,7 +8,10 @@ import { LandscapeMaterial } from '../../src';
 import { FloorFurniture } from '../../src/objects/rooms/objects/furnitures/FloorFurniture';
 import { benchmark } from '../../src/utils/Benchmark';
 import { perf } from '../../src/utils/Logger';
+<<<<<<< HEAD
 import {WallFurniture} from "../../src/objects/rooms/objects/furnitures/WallFurniture";
+=======
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
 
 const renderer: Scuti = new Scuti({
   canvas: document.getElementById('app') as HTMLElement,
@@ -16,7 +19,10 @@ const renderer: Scuti = new Scuti({
   height: window.innerHeight,
   resources: 'http://127.0.0.1:8081',
   backgroundColor: 0x0c567c,
+<<<<<<< HEAD
   //backgroundColor: 0x000000,
+=======
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
   resizeTo: window,
 });
 
@@ -24,6 +30,7 @@ const renderer: Scuti = new Scuti({
 await renderer.load();
 
 const heightMap: string =`
+<<<<<<< HEAD
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 x100000000000000000000000000000000000000000000000000000000000000000000000000
 x000000000000000000000000000000000000000000000000000000000000000000000000000
@@ -105,6 +112,35 @@ x000000000000000000000000000000000000000000000000000000000000000000000000000
 x000000000000000000000000000000000000000000000000000000000000000000000000000
 x000000000000000000000000000000000000000000000000000000000000000000000000000
 x000000000000000000000000000000000000000000000000000000000000000000000000000
+=======
+xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+x2222xx1111111111xx11111111
+x2222xx1111111111xx11111111
+222222111111111111111111111
+x22222111222222222211211111
+x22222111111111111111211111
+x22222111111111111111211111
+x2222xx1112111111xx11222211
+x2222xx1112211111xx11111111
+x2222xx1222221111xxxx1111xx
+x2222xx1112111111xxxx0000xx
+xxxxxxx1111111111xx00000000
+xxxxxxx1111111111xx00111000
+x22222111111111111000122000
+x22222111112111111000111000
+x22222111122211111000111000
+x22222111112111111000010000
+x2222xx1111111111xx00000000
+x2222xx1111111111xx00000000
+x2222xxxx1111xxxxxxxxxxxxxx
+x2222xxxx0000xxxxxxxxxxxxxx
+x2222x0000000000xxxxxxxxxxx
+x2222x0011111100xxxxxxxxxxx
+x2222x0010000100xxxxxxxxxxx
+x2222x0010000100xxxxxxxxxxx
+x2222x0010000100xxxxxxxxxxx
+x2222x0000000000xxxxxxxxxxx
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
 `;
 
 /*const heightMap: string = `
@@ -205,7 +241,10 @@ const room: Room = new Room({
   floorMaterial: new FloorMaterial(101),
   floorThickness: 8,
   wallMaterial: new WallMaterial(108),
+<<<<<<< HEAD
   //wallMaterial: new WallMaterial(131),
+=======
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
   wallThickness: 8,
   wallHeight: -1,
   landscapeMaterial: new LandscapeMaterial(101),
@@ -213,6 +252,7 @@ const room: Room = new Room({
 
 renderer.add(room);
 
+<<<<<<< HEAD
 /*const firework = new FloorFurniture({
   id: 3784,
   position: {
@@ -236,6 +276,24 @@ room.add(firework);*/
 });
 room.add(firework2);*/
 
+=======
+
+/*const pennant = new FloorFurniture({
+  id: 4253,
+  position: {
+    x: 10,
+    y: 16,
+    z: 0,
+  },
+  direction: 2,
+  state: 0,
+  // @ts-ignore
+  primaryColor: 0x00ffff,
+  secondaryColor: 0xff00ff,
+  badge: 'http://127.0.0.1:8081/badges/b24114s13104t24134045306c93d0e4305fe1925250449c1c3.gif',
+});
+room.add(pennant);*/
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
 
 let zoom = 1;
 const [min_zoom, max_zoom] = [0.5, 5];

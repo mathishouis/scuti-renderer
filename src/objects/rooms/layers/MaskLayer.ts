@@ -2,12 +2,11 @@ import { RoomLayer } from './RoomLayer';
 import { Room } from '../Room';
 import { LandscapeWindowMask } from '../parts/wall/landscapes/layers/items/LandscapeWindowMask';
 import { LandscapePart } from '../parts/wall/landscapes/LandscapePart';
-import { Container, Sprite } from 'pixi.js';
+import { Container } from 'pixi.js';
 
 export class MaskLayer extends RoomLayer {
   public childrens: LandscapeWindowMask[] = [];
   public container: Container = new Container();
-  public sprite!: Sprite;
 
   constructor(public room: Room) {
     super();
@@ -27,31 +26,19 @@ export class MaskLayer extends RoomLayer {
   }
 
   public destroy(): void {
-    if (this.sprite !== undefined) {
+    if (this.room.visualization.layers.parts.landscapes) {
       this.room.visualization.layers.parts.landscapes.mask = null;
-      this.sprite.destroy(true);
-      this.sprite = undefined as any;
     }
+    if (this.container.parent) {
+      this.container.parent.removeChild(this.container);
+    }
+    this.container.destroy();
   }
 
   public update(): void {
-    if (this.sprite) {
-      this.room.visualization.container.removeChild(this.sprite);
-      this.sprite.destroy(true);
+    if (!this.container.parent) {
+      this.room.visualization.container.addChild(this.container);
     }
-
-    this.sprite = this.landscapeSprite();
-    this.room.visualization.container.addChild(this.sprite);
-    //this.room.visualization.layers.parts.landscapes.mask = this.sprite;
-  }
-
-  public landscapeSprite(): Sprite {
-    const texture = this.room.renderer.application.renderer.generateTexture(this.container);
-    const sprite = new Sprite(texture);
-
-    sprite.x = this.container.getBounds().x;
-    sprite.y = this.container.getBounds().y;
-
-    return sprite;
+    //this.room.visualization.layers.parts.landscapes.mask = this.container;
   }
 }

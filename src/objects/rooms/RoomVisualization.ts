@@ -1,4 +1,4 @@
-import { Container, Ticker } from 'pixi.js';
+import { Container, RenderLayer, Ticker } from 'pixi.js';
 import { Room } from './Room';
 import { TilePart } from './parts/floor/TilePart';
 import { PartLayer } from './layers/PartLayer';
@@ -34,6 +34,7 @@ export interface UpdateConfiguration {
 
 export class RoomVisualization {
   public container: Container = new Container();
+  public renderLayer: RenderLayer = new RenderLayer({ sortableChildren: true });
   public layers: RoomLayers = {} as RoomLayers;
   public furnituresTicker!: Ticker;
   public greedyMesher!: GreedyMesher;
@@ -51,6 +52,8 @@ export class RoomVisualization {
 
   private _initializeLayers(): void {
     this.container.sortableChildren = true;
+    this.renderLayer.zIndex = 1000;
+    this.container.addChild(this.renderLayer);
     this.layers.parts = new PartLayer(this.room);
     this.layers.parts.landscapes.zIndex = landscapeOrder();
     this.container.addChild(this.layers.parts.landscapes);
@@ -70,6 +73,7 @@ export class RoomVisualization {
     cursor.room = this.room;
     cursor.render();
     this.container.addChild(cursor.container);
+    this.renderLayer.attach(cursor.container);
     cursor.hide();
   }
 
@@ -161,6 +165,7 @@ export class RoomVisualization {
 
   public renderFloors(): void {
     if (!this.room.floorHidden) {
+<<<<<<< HEAD
       const tiles: TileMesh[] = this.greedyMesher.tiles;
       // A single scalar can't depth-sort merged rectangles; resolve globally.
       const depths: number[] = floorDepths(tiles);
@@ -176,6 +181,19 @@ export class RoomVisualization {
         this._registerFloorPart(part);
         part.container.zIndex = depths[index];
       });
+=======
+      this.greedyMesher.tiles.forEach((tile: TileMesh): void =>
+        this._registerFloorPart(
+          new TilePart({
+            material: this.room.floorMaterial,
+            position: tile.position,
+            size: tile.size,
+            thickness: this.room.floorThickness,
+            door: tile.door,
+          }),
+        ),
+      );
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
     }
   }
 
@@ -258,6 +276,7 @@ export class RoomVisualization {
     if (item instanceof RoomPart) {
       this.layers.parts.add(item);
       if (!(item instanceof LandscapePart)) {
+        // Event container only — no visual content, kept in visualization.container for hit-testing.
         this.container.addChild(item.container);
       }
     }

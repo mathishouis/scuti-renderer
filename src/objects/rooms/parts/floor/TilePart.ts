@@ -6,7 +6,7 @@ import { Cube } from '../../geometry/Cube';
 import { EventManager } from '../../../events/EventManager';
 import { Vector2D, Vector3D } from '../../../../types/Vector';
 import { CubeFace } from '../../../../enums/CubeFace';
-import { floorOrder } from '../../../../utils/Sorting';
+import { floorFaceOrder } from '../../../../utils/Sorting';
 
 interface Configuration {
   material?: FloorMaterial;
@@ -26,6 +26,7 @@ export class TilePart extends RoomPart {
   private _size: Vector2D;
   private _thickness: number;
   private _door: boolean;
+  private _graphicFaces: Graphics[] = [];
 
   constructor({ material, position, size, thickness, door }: Configuration) {
     super();
@@ -68,17 +69,9 @@ export class TilePart extends RoomPart {
   }
 
   public render(): void {
-    let zOrder: number = floorOrder(this._position, this._size);
-
-    if (this._door) zOrder = floorOrder(this._position, this._size, true);
-
     const position = this._containerPosition();
+
     const cube: Cube = new Cube({
-      zOrders: {
-        [CubeFace.TOP]: zOrder,
-        [CubeFace.LEFT]: zOrder,
-        [CubeFace.RIGHT]: zOrder,
-      },
       texture: this._material.texture,
       color: this._material.color,
       size: {
@@ -86,6 +79,7 @@ export class TilePart extends RoomPart {
         y: this._size.y,
         z: this._door ? 0 : this._thickness / 32,
       },
+<<<<<<< HEAD
       offsets: {
         [CubeFace.TOP]: this._textureOffset(),
         [CubeFace.LEFT]: this._leftTextureOffset(),
@@ -93,16 +87,34 @@ export class TilePart extends RoomPart {
       },
     });
     //this.container.addChild(new Graphics().poly(this._hitArea().points, true).stroke({ color: 0xff0000, width: 2 }));
+=======
+      addFacesToSelf: false,
+    });
+
+>>>>>>> 722afece (Working on greedy meshing and zOrder)
     this.container.hitArea = this._hitArea();
     this.container.eventMode = 'static';
     this.container.x = position.x;
     this.container.y = position.y;
-    this.container.zIndex = zOrder;
 
-    this.container.addChild(cube);
+    const renderLayer = this.room.visualization.renderLayer;
+    for (const face of [CubeFace.TOP, CubeFace.LEFT, CubeFace.RIGHT] as CubeFace[]) {
+      const graphic = cube.faces[face];
+      if (!graphic) continue;
+      graphic.zIndex = floorFaceOrder(this._position, this._size, face, this._door);
+      this.container.addChild(graphic);
+      renderLayer.attach(graphic);
+      this._graphicFaces.push(graphic);
+    }
   }
 
   public destroy() {
+    for (const graphic of this._graphicFaces) {
+      if (graphic.parent) graphic.parent.removeChild(graphic);
+      graphic.destroy();
+    }
+    this._graphicFaces = [];
+
     if (this.container !== undefined) {
       this.container.destroy();
       this.container = undefined as any;

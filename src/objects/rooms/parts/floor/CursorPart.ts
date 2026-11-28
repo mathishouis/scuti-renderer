@@ -29,11 +29,7 @@ export class CursorPart extends RoomPart {
 
     this._sprite = new Sprite(texture);
 
-    if (this.room.parsedHeightMap.door === this._position) {
-      this.container.zIndex = cursorOrder(this._position, true);
-    } else {
-      this.container.zIndex = cursorOrder(this._position);
-    }
+    this.container.zIndex = cursorOrder();
 
     this.container.addChild(this._sprite);
   }
@@ -51,13 +47,7 @@ export class CursorPart extends RoomPart {
     this.container.x = 32 * x - 32 * y;
     this.container.y = 16 * x + 16 * y - 32 * z - 20;
 
-    if (this.room.parsedHeightMap.door) {
-      if (this.room.parsedHeightMap.door.x === x && this.room.parsedHeightMap.door.y === y) {
-        this.container.zIndex = cursorOrder(this._position, true);
-      } else {
-        this.container.zIndex = cursorOrder(this._position);
-      }
-    }
+    this.container.zIndex = cursorOrder();
   }
 
   public destroy(): void {

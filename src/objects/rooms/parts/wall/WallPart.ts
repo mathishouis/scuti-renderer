@@ -1,13 +1,13 @@
 import { RoomPart } from '../RoomPart';
 import { Room } from '../../Room';
-import { Container, FederatedPointerEvent, Point, Polygon } from 'pixi.js';
+import { Container, FederatedPointerEvent, Graphics, Point, Polygon } from 'pixi.js';
 import { Cube } from '../../geometry/Cube';
 import { EventManager } from '../../../events/EventManager';
 import { OffsetVector2D, Vector2D, Vector3D } from '../../../../types/Vector';
 import { CubeFace } from '../../../../enums/CubeFace';
 import { WallMaterial } from '../../materials/WallMaterial';
 import { Direction } from '../../../../enums/Direction';
-import { wallOrder } from '../../../../utils/Sorting';
+import { wallFaceOrder } from '../../../../utils/Sorting';
 
 interface Configuration {
   material?: WallMaterial;
@@ -32,6 +32,7 @@ export class WallPart extends RoomPart {
   public height: number;
   public direction: Direction;
   public corner: boolean;
+  private _graphicFaces: Graphics[] = [];
 
   constructor({ material, position, length, thickness, height, direction, corner }: Configuration) {
     super();
@@ -81,31 +82,39 @@ export class WallPart extends RoomPart {
   }
 
   public render(): void {
-    const zOrder: number = wallOrder(this.position);
     const size = this._cubeSize();
     const position = this._containerPosition(size);
 
     const cube: Cube = new Cube({
-      zOrders: {
-        [CubeFace.TOP]: zOrder,
-        [CubeFace.LEFT]: zOrder - 0.5,
-        [CubeFace.RIGHT]: zOrder - 0.6,
-      },
       texture: this.material.texture,
       color: this.material.color,
       size: size,
+      addFacesToSelf: false,
     });
 
     this.container.hitArea = this._hitArea(this.direction, size);
     this.container.eventMode = 'static';
     this.container.x = position.x;
     this.container.y = position.y;
-    this.container.zIndex = zOrder;
 
-    this.container.addChild(cube);
+    const renderLayer = this.room.visualization.renderLayer;
+    for (const face of [CubeFace.TOP, CubeFace.LEFT, CubeFace.RIGHT] as CubeFace[]) {
+      const graphic = cube.faces[face];
+      if (!graphic) continue;
+      graphic.zIndex = wallFaceOrder(this.position, this.length, this.direction, face, this.thickness);
+      this.container.addChild(graphic);
+      renderLayer.attach(graphic);
+      this._graphicFaces.push(graphic);
+    }
   }
 
   public destroy() {
+    for (const graphic of this._graphicFaces) {
+      if (graphic.parent) graphic.parent.removeChild(graphic);
+      graphic.destroy();
+    }
+    this._graphicFaces = [];
+
     if (this.container !== undefined) {
       this.container.destroy();
       this.container = undefined as any;

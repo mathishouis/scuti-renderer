@@ -3,6 +3,7 @@ import { OffsetVector2D, Vector3D } from '../../../../../types/Vector';
 import { asset } from '../../../../../utils/Assets';
 import { Direction } from '../../../../../enums/Direction';
 import { WallFurniture } from '../WallFurniture';
+import { wallFurnitureOrder } from '../../../../../utils/Sorting';
 
 interface Configuration {
   furniture: WallFurniture;
@@ -38,7 +39,9 @@ export class WallFurniturePlaceholder {
       this.sprite.scale.x = -1;
     }
 
+    this.sprite.zIndex = wallFurnitureOrder(this.position, this.position.offsets.y);
     this.furniture.room.visualization.container.addChild(this.sprite);
+    this.furniture.room.visualization.renderLayer.attach(this.sprite);
   }
 
   public destroy(): void {

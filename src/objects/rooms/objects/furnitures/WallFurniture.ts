@@ -77,6 +77,7 @@ export class WallFurniture extends RoomFurniture {
     }
 
     this.room.visualization.container.addChild(this.visualization.container);
+    this.room.visualization.renderLayer.attach(this.visualization.container);
   }
 
   public update(): void {
