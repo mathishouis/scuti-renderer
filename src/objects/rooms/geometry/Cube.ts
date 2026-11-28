@@ -44,7 +44,7 @@ export class Cube extends Container {
             this.configuration.offsets?.[CubeFace.TOP]?.x ?? 0,
             this.configuration.offsets?.[CubeFace.TOP]?.y ?? 0,
           ),
-          textureSpace: 'global', // ← indispensable pour retrouver le comportement v7
+          textureSpace: 'global', // <= indispensable pour retrouver le comportement v7
         });
 
     if (this.configuration.size.x > 0 && this.configuration.size.z > 0) {
