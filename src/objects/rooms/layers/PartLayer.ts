@@ -5,7 +5,6 @@ import { CursorPart } from '../parts/floor/CursorPart';
 import { DoorPart } from '../parts/wall/DoorPart';
 import { Container } from 'pixi.js';
 import { TilePart } from '../parts/floor/TilePart';
-import { StairPart } from '../parts/floor/StairPart';
 import { WallPart } from '../parts/wall/WallPart';
 import { LandscapePart } from '../parts/wall/landscapes/LandscapePart';
 
@@ -27,7 +26,7 @@ export class PartLayer extends RoomLayer {
     this.childrens = this.childrens.filter((filteredItem: RoomPart) => filteredItem !== item);
   }
 
-  public clear(type?: (new () => TilePart) | (new () => StairPart) | (new () => WallPart) | (new () => LandscapePart)): void {
+  public clear(type?: (new () => TilePart) | (new () => WallPart) | (new () => LandscapePart)): void {
     if (!type) {
       this.childrens = [];
       return;

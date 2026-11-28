@@ -3,11 +3,10 @@ import { Room } from './Room';
 import { TilePart } from './parts/floor/TilePart';
 import { PartLayer } from './layers/PartLayer';
 import { RoomPart } from './parts/RoomPart';
-import { StairPart } from './parts/floor/StairPart';
 import { GreedyMesher } from './geometry/GreedyMesher';
 import { TileEvent, WallEvent } from '../../entities/Events';
 import { CursorPart } from './parts/floor/CursorPart';
-import { StairMesh, TileMesh, WallMesh } from '../../types/Mesh';
+import { TileMesh, WallMesh } from '../../types/Mesh';
 import { WallPart } from './parts/wall/WallPart';
 import { benchmark } from '../../utils/Benchmark';
 import { perf } from '../../utils/Logger';
@@ -18,7 +17,7 @@ import { LandscapeWindowMask } from './parts/wall/landscapes/layers/items/Landsc
 import { RoomObject } from './objects/RoomObject';
 import { Vector3D } from '../../types/Vector';
 import { ObjectLayer } from './layers/ObjectLayer';
-import { landscapeOrder } from '../../utils/Sorting';
+import { floorDepths, landscapeOrder } from '../../utils/Sorting';
 
 type RoomLayers = {
   parts: PartLayer;
@@ -90,7 +89,7 @@ export class RoomVisualization {
     }
   }
 
-  private _registerFloorPart(part: TilePart | StairPart): void {
+  private _registerFloorPart(part: TilePart): void {
     this.add(part);
 
     part.eventManager.onPointerDown = (event: TileEvent | WallEvent): void => {
@@ -162,30 +161,21 @@ export class RoomVisualization {
 
   public renderFloors(): void {
     if (!this.room.floorHidden) {
-      this.greedyMesher.tiles.forEach((tile: TileMesh, index: number): void =>
-        this._registerFloorPart(
-          new TilePart({
-            material: this.room.floorMaterial,
-            position: tile.position,
-            size: tile.size,
-            thickness: this.room.floorThickness,
-            door: tile.door,
-          }),
-        ),
-      );
+      const tiles: TileMesh[] = this.greedyMesher.tiles;
+      // A single scalar can't depth-sort merged rectangles; resolve globally.
+      const depths: number[] = floorDepths(tiles);
 
-      this.greedyMesher.stairs.forEach((stair: StairMesh): void =>
-        this._registerFloorPart(
-          new StairPart({
-            material: this.room.floorMaterial,
-            position: stair.position,
-            length: stair.length,
-            thickness: this.room.floorThickness,
-            direction: stair.direction,
-            corners: stair.corners,
-          }),
-        ),
-      );
+      tiles.forEach((tile: TileMesh, index: number): void => {
+        const part = new TilePart({
+          material: this.room.floorMaterial,
+          position: tile.position,
+          size: tile.size,
+          thickness: this.room.floorThickness,
+          door: tile.door,
+        });
+        this._registerFloorPart(part);
+        part.container.zIndex = depths[index];
+      });
     }
   }
 

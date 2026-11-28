@@ -11,3 +11,7 @@ dist/*
 git
 .npmrc
 .DS_Store
+
+storybook/*
+HabboSwfOpenSource-master/*
+.claude/*
